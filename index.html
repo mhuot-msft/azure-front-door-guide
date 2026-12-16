@@ -722,7 +722,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
               <tr><td>HTTP DDoS ruleset (automated application-layer protection)</td><td class="no">No</td><td class="yes">Yes</td></tr>
               <tr><td>Private Link to origins</td><td class="no">No</td><td class="yes">Yes</td></tr>
               <tr><td>Mutual TLS from clients to Front Door</td><td class="no">No</td><td class="yes">Yes</td></tr>
-              <tr><td>Managed identity to authenticate to origins <span class="badge preview" data-preview="mi-origin-auth">Preview</span></td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+              <tr><td><a href="https://learn.microsoft.com/azure/frontdoor/origin-authentication-with-managed-identities" target="_blank" rel="noopener">Managed identity to authenticate to origins</a> <span class="badge preview" data-preview="mi-origin-auth">Preview</span></td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
             </tbody>
           </table>
         </div>
@@ -1611,9 +1611,9 @@ if ($http_x_azure_fdid != "&lt;front-door-id&gt;") { return 403; }</code></pre>
       label: "Explore the agenda and detailed topics"
     },
     compare: {
-      cards: [["Front Door", "A global HTTP/HTTPS reverse proxy: clients connect to Microsoft’s edge, not directly to your server."],
-        ["Application Gateway", "Regional application delivery inside your virtual network; also supports TCP/TLS proxying, but not UDP."],
-        ["Traffic Manager", "DNS-based endpoint selection. Clients connect directly; failover depends on DNS caching."]],
+      cards: [["Front Door", "Choose it for a global HTTP/HTTPS entry point with CDN caching, edge WAF, and health-based routing across origins."],
+        ["Application Gateway", "Choose it for a regional proxy in your virtual network. It supports HTTP/HTTPS and TCP/TLS proxying, but not UDP."],
+        ["Traffic Manager", "Choose it for DNS-based endpoint selection. Clients connect directly; Traffic Manager does not proxy, cache, or inspect requests."]],
       note: "Choose for protocols, global users, network placement and cost. Services can be combined; they are not interchangeable.",
       label: "Explore the comparison and service picker"
     },
