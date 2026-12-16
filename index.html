@@ -2198,7 +2198,10 @@ if ($http_x_azure_fdid != "&lt;front-door-id&gt;") { return 403; }</code></pre>
       button.setAttribute("aria-selected", button.dataset.k === firewallSelected ? "true" : "false");
       button.tabIndex = button.dataset.k === firewallSelected ? 0 : -1;
     });
-    $("#fwChain").innerHTML = chainHtml(pattern.chain);
+    $("#fwChain").innerHTML = chainHtml([
+      { title: "Client", sub: "Browser or app", icon: "globe" }, { link: "HTTPS" },
+      ...pattern.chain
+    ]);
     const trade = pattern.trade.slice();
     if (privateOnly && pattern.key === "dnat") { trade.unshift('<span class="badge bad">Outside baseline</span> The firewall’s public IP is the origin, so the origin side has a public entry point.'); }
     if (privateOnly && pattern.key === "appgw") { trade.unshift('<span class="badge info">Baseline</span> Use the Private Link variant: Private Link and a listener on the private frontend, none on the public one. The public IP stays, because a private-only gateway can’t take a Private Link connection, so protect it.'); }
