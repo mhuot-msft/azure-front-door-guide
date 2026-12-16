@@ -1115,7 +1115,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
       <div class="slide-head">
         <span class="eyebrow">Reaching origins · Next-generation firewall</span>
         <h2>Putting a firewall in the path</h2>
-        <p class="lead">Front Door runs at the edge, so a firewall can’t sit in front of it. It can only sit between Front Door and the app, and only if it’s the origin Front Door connects to. Compare four patterns.</p>
+        <p class="lead">For origin-side inspection, put the firewall on the path from Front Door to the app. It can be the origin Front Door connects to, or sit behind an origin such as Application Gateway. Compare four patterns.</p>
       </div>
       <div class="tabs" role="tablist" id="fwTabs" aria-label="Firewall patterns"></div>
       <div role="tabpanel" aria-label="Selected firewall pattern">
@@ -1123,6 +1123,22 @@ body[data-purpose="how"] .what-only { display: none !important; }
       <div class="grid g3" id="fwCols" style="margin-top:16px"></div>
       </div>
       <div class="callout warn" style="margin-top:16px"><svg><use href="#i-warn"/></svg><div><b>A UDR can’t send Private Link traffic through your hub.</b> Front Door’s private endpoint lives in Microsoft’s network, not in your VNet. If policy says every inbound flow must pass the firewall, the firewall (or an Application Gateway that forwards to it) has to be the origin.</div></div>
+      <details class="explore" style="margin-top:16px">
+        <summary>Packet walkthrough: Front Door → Application Gateway → Azure Firewall</summary>
+        <p><b>Illustrative design, not a packet capture.</b> Follow one uncached HTTPS request over TCP. All names, IPs, and ephemeral ports are examples. These are separate connections, not a single packet flowing unchanged through every hop.</p>
+        <div class="tablewrap">
+          <table aria-label="Illustrative HTTPS five-tuples">
+            <thead><tr><th scope="col">Connection</th><th scope="col">Protocol</th><th scope="col">Source IP:port</th><th scope="col">Destination IP:port</th><th scope="col">DNS name or routing decision</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1. Client → Front Door edge</th><td>TCP</td><td><code>192.0.2.24:53121</code><br>Public client egress</td><td><code>203.0.113.80:443</code><br>Public Front Door edge</td><td>Public DNS: <code>app.example.com</code> is a CNAME to <code>edge.example.net</code>, the example Front Door endpoint. The browser uses <code>app.example.com</code> for TLS. Client NAT can translate <code>192.168.10.25:53120</code> to the public source shown here.</td></tr>
+              <tr><th scope="row">2. Front Door → Application Gateway via Private Link</th><td>TCP</td><td><code>10.250.0.4:54322</code><br>Illustrative managed-side source</td><td><code>10.250.0.5:443</code><br>Illustrative managed private endpoint</td><td><code>gateway.example.net</code> is the configured HTTPS listener name and origin Host header. Delivery uses the approved Private Link connection. This is a conceptual managed-side tuple, not a claim about what the gateway logs.</td></tr>
+              <tr><th scope="row">3. Application Gateway → firewall next hop</th><td>TCP</td><td><code>10.10.1.7:54323</code><br>Gateway instance</td><td><code>10.10.3.8:443</code><br>App private endpoint</td><td>Private DNS resolves <code>backend.example.com</code> to the app’s private endpoint. A user-defined route sends the packet to firewall next hop <code>10.10.2.4</code> without changing the destination IP to the firewall’s IP.</td></tr>
+              <tr><th scope="row">4. Azure Firewall → app</th><td>TCP</td><td><code>10.10.2.5:54324</code><br>Firewall instance</td><td><code>10.10.3.8:443</code><br>App private endpoint</td><td>With a matching application rule and TLS inspection enabled, Azure Firewall Premium inspects the gateway’s connection and opens a separate HTTPS connection to <code>backend.example.com</code>. The app sees the firewall’s source IP.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="reader-note">Client IP headers such as <code>X-Forwarded-For</code> are HTTP metadata, not the TCP source IP. <a href="https://learn.microsoft.com/azure/frontdoor/how-to-enable-private-link-application-gateway" target="_blank" rel="noopener">Front Door to Application Gateway</a> · <a href="https://learn.microsoft.com/azure/architecture/example-scenario/gateway/application-gateway-before-azure-firewall" target="_blank" rel="noopener">Application Gateway before Azure Firewall</a></p>
+      </details>
     </section>
 
     <section class="slide" id="app-service" data-title="App Service" data-group="Reaching origins" data-purpose="how" hidden>
