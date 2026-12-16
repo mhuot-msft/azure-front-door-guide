@@ -589,8 +589,13 @@ body[data-purpose="how"] .what-only { display: none !important; }
       <div class="hero-title">
         <span class="eyebrow">Architecture briefing</span>
         <h1>Azure Front Door</h1>
-        <p class="lead">Choose where Front Door fits, follow a request, and decide how to route, secure and cache your application traffic.</p>
+        <p class="lead">Use one global entry point to deliver web apps and APIs faster, route around unhealthy origins, and protect requests at the edge.</p>
         <span class="meta">Standard/Premium · Reviewed 13 December 2026. Recheck <span class="badge preview">Preview</span> features before deployment. Use ← → for the sequence; expand Explore for demos.</span>
+      </div>
+      <div class="grid g3" role="group" aria-label="Why Azure Front Door?">
+        <div class="panel"><h3>Faster delivery</h3><p>CDN caching serves eligible assets from an edge location close to users, reducing latency and origin load. Requests that need the origin can benefit from Microsoft’s global backbone.</p></div>
+        <div class="panel"><h3>Resilient routing</h3><p>Keep one public hostname and use health probes to route requests among configured origins. With more than one origin, Front Door can steer traffic away from an unhealthy one.</p></div>
+        <div class="panel"><h3>Edge security</h3><p>Terminate browser HTTPS and apply WAF rules at the edge. Premium can use Private Link to supported origins without making the public edge private. Edge WAF is not an inline firewall on the origin path.</p></div>
       </div>
       <div class="agenda">
         <button class="tile" data-goto="compare"><span class="ico"><svg><use href="#i-gw"/></svg></span><b>Where Front Door fits</b><span>Front Door, Application Gateway or Traffic Manager</span></button>
@@ -659,7 +664,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
       <div class="slide-head">
         <span class="eyebrow">Overview · How it works</span>
         <h2>The global network behind Front Door</h2>
-        <p class="lead">Users connect to a nearby edge location. Front Door then carries the request to your origin over Microsoft’s own wide area network, on a connection that is already open.</p>
+        <p class="lead">Users connect to a nearby edge location. Front Door can serve a cached response there. When it needs the origin, Front Door uses Microsoft’s wide area network and can reuse an existing origin connection.</p>
       </div>
       <div class="grid g3">
         <div class="panel"><span class="step-label">Step 1</span><h3>Pick an edge location</h3><p>Front Door’s DNS chooses the best point of presence (PoP) from its health and spare capacity, and returns that PoP’s address. PoPs sit in more than 100 metro areas, and any PoP can serve any customer. If you learned Front Door as anycast, that was the classic tier: Standard and Premium choose the PoP in DNS.</p></div>
