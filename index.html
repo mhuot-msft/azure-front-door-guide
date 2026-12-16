@@ -758,17 +758,13 @@ body[data-purpose="how"] .what-only { display: none !important; }
     .name { font-size: 17px; font-weight: 750; }
     .card { fill: var(--cp-surface); stroke: var(--cp-border-strong); }
     .edge-card { fill: var(--cp-accent-soft); stroke: var(--cp-accent); }
-    .private-card { stroke: var(--cp-success); }
     .route { fill: none; stroke: var(--cp-border-strong); stroke-width: 2.5; stroke-linecap: round; }
     .route.public { stroke-dasharray: 4 7; }
     .route.dns { stroke-dasharray: 2 6; }
     .route.lit { stroke: var(--cp-accent); stroke-width: 3.5; }
-    .route.private.lit { stroke: var(--cp-success); }
     .packet { fill: var(--cp-accent); stroke: var(--cp-surface); stroke-width: 2; }
-    .packet.private { fill: var(--cp-success); }
     .junction { fill: var(--cp-surface); stroke: var(--cp-accent); stroke-width: 3; }
     .mark { fill: var(--cp-accent); }
-    .mark.private { fill: var(--cp-success); }
     .readout {
       display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px;
       align-items: center; padding: 12px 16px; border-top: 1px solid var(--cp-border);
@@ -778,7 +774,6 @@ body[data-purpose="how"] .what-only { display: none !important; }
     .legend { font-size: .84rem; color: var(--cp-text-muted); gap: 12px; }
     .key { display: inline-block; width: 16px; margin-right: 4px; vertical-align: middle; border-top: 3px solid var(--cp-accent); }
     .key.public { border-top-style: dashed; }
-    .key.private { border-color: var(--cp-success); }
     footer { margin-top: 12px; font-size: .86rem; }
     a { color: var(--cp-link); }
     @media (max-width: 860px) { .readout { grid-template-columns: 1fr; } }
@@ -790,7 +785,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
 <div class="edge-demo">
     <p class="eyebrow">Azure Front Door &nbsp;/&nbsp; Global delivery</p>
     <h3 class="edge-title">Enter nearby. Reach one origin.</h3>
-    <p class="lead">Follow an uncached partner HTTPS request from the public edge to a private Blob origin.</p>
+    <p class="lead">Follow an HTTPS request from the public edge to a configured origin.</p>
     <section class="panel" aria-label="Animated request flow">
       <div class="toolbar">
         <div class="steps" role="group" aria-label="Select a step">
@@ -806,8 +801,8 @@ body[data-purpose="how"] .what-only { display: none !important; }
       </div>
       <div class="diagram">
         <svg viewBox="0 0 1080 434" role="img" aria-labelledby="flow-title flow-desc">
-          <title id="flow-title">Three partners enter Azure Front Door near them and reach one private Blob origin</title>
-          <desc id="flow-desc">DNS selects a Front Door edge IP. Public HTTPS connections from illustrative partners in the Americas, Europe, and Asia end at edge locations. Separate origin connections travel over the Microsoft backbone. A Front Door-managed Private Link connection reaches the same regional Blob Storage origin.</desc>
+          <title id="flow-title">Three partners enter Azure Front Door near them and reach one configured origin</title>
+          <desc id="flow-desc">DNS selects a Front Door edge IP. Public HTTPS connections from illustrative partners in the Americas, Europe, and Asia end at edge locations. Separate origin connections travel over the Microsoft backbone to the configured Front Door origin, which can be public or use Private Link.</desc>
           <defs>
             <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
               <circle class="gridline" cx="1" cy="1" r="1"/>
@@ -818,7 +813,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
           <text class="lane" x="30" y="46">Partner locations</text>
           <text class="lane" x="258" y="46">Front Door public edge</text>
           <text class="lane" x="498" y="46">Microsoft backbone</text>
-          <text class="lane" x="858" y="46">One Azure region</text>
+          <text class="lane" x="858" y="46">Origin side</text>
 
           <path class="route dns" data-leg="0" d="M228 376 H400"/>
           <path class="route dns" data-leg="0" d="M400 394 H228"/>
@@ -828,9 +823,9 @@ body[data-purpose="how"] .what-only { display: none !important; }
           <path class="route" data-leg="2" d="M450 115 C591 115 620 209 730 209"/>
           <path class="route" data-leg="2" d="M450 209 H730"/>
           <path class="route" data-leg="2" d="M450 303 C591 303 620 209 730 209"/>
-          <path class="route private" data-leg="3" d="M730 209 H858"/>
+          <path class="route" data-leg="3" d="M730 209 H858"/>
           <circle class="junction" cx="730" cy="209" r="7"/>
-          <text class="sub" x="788" y="190" text-anchor="middle">Private Link</text>
+          <text class="sub" x="788" y="190" text-anchor="middle">Origin HTTPS</text>
 
           <g transform="translate(30 82)">
             <rect class="card" width="153" height="66" rx="12"/><circle class="mark" cx="18" cy="22" r="4"/>
@@ -857,10 +852,10 @@ body[data-purpose="how"] .what-only { display: none !important; }
             <text class="name" x="16" y="28">Nearby edge</text><text class="sub" x="16" y="50">Viewer TLS ends here</text>
           </g>
           <g transform="translate(858 166)">
-            <rect class="card private-card" width="192" height="86" rx="12"/><circle class="mark private" cx="19" cy="23" r="4"/>
-            <text class="name" x="32" y="29">Blob Storage</text>
-            <text class="sub" x="16" y="52">Public access disabled</text>
-            <text class="sub" x="16" y="72">Validates the SAS</text>
+            <rect class="card" width="192" height="86" rx="12"/><circle class="mark" cx="19" cy="23" r="4"/>
+            <text class="name" x="32" y="29">Configured origin</text>
+            <text class="sub" x="16" y="52">App, gateway, or NGFW</text>
+            <text class="sub" x="16" y="72">Public or Private Link</text>
           </g>
           <rect class="card" x="30" y="357" width="198" height="55" rx="12"/>
           <text class="name" x="46" y="379">Partner DNS resolver</text>
@@ -881,7 +876,6 @@ body[data-purpose="how"] .what-only { display: none !important; }
         <div class="legend" aria-label="Connection types">
           <span><i class="key public"></i>Public HTTPS</span>
           <span><i class="key"></i>Backbone</span>
-          <span><i class="key private"></i>Private Link</span>
         </div>
       </div>
     </section>
@@ -906,8 +900,8 @@ body[data-purpose="how"] .what-only { display: none !important; }
     const stages = [
       ["1. DNS selects an edge", "The partner resolves the shared hostname. Front Door Standard and Premium use DNS to select an edge and return its unicast IP."],
       ["2. Reach the public edge", "Public HTTPS connections terminate at the selected Front Door edge, where WAF can evaluate requests."],
-      ["3. Use Microsoft’s backbone", "With caching off for protected transfers, Front Door uses a separate origin HTTPS connection. Traffic crosses Microsoft’s backbone toward the storage region."],
-      ["4. Reach one private Blob origin", "Front Door Premium uses a managed Private Link connection to Blob Storage. Storage still validates the shared access signature (SAS)."]
+      ["3. Use Microsoft’s backbone", "When a request needs the origin, Front Door uses a separate origin HTTPS connection and carries traffic over Microsoft’s backbone toward that origin."],
+      ["4. Reach the configured origin", "Front Door connects to the configured endpoint: an app, a gateway, or a firewall. The origin can be public or use Premium Private Link. Whether the app path includes inline inspection depends on the design."]
     ];
     const buttons = Array.from(root.querySelectorAll(".step"));
     const routes = Array.from(root.querySelectorAll("[data-leg]"));
@@ -933,7 +927,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
       dots = playing && !reducedMotion.matches ? routes.filter((route) => Number(route.dataset.leg) === active).map((route) => {
         const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         dot.setAttribute("r", "5");
-        dot.setAttribute("class", active === 3 ? "packet private" : "packet");
+        dot.setAttribute("class", "packet");
         packets.append(dot);
         return { dot, route, length: route.getTotalLength() };
       }) : [];
