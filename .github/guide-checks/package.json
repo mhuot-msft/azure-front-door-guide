@@ -1,0 +1,11 @@
+{
+  "name": "azure-front-door-guide-checks",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "parse5": "8.1.1",
+    "playwright": "1.61.1"
+  }
+}
