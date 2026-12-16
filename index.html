@@ -1377,7 +1377,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
       <div class="slide-head">
         <span class="eyebrow">Reaching origins</span>
         <h2>Origin types compared</h2>
-        <p class="lead">Every origin needs two answers: how Front Door reaches it, and how you stop everyone else from reaching it. Select a row for details.</p>
+        <p class="lead">Every origin needs two answers: how Front Door reaches it, and how you stop everyone else from reaching it. Select a row or documentation link for details.</p>
       </div>
       <div class="tablewrap">
         <table>
@@ -1385,6 +1385,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
           <tbody>
             <tr class="clickable" data-goto="storage-auth" tabindex="0"><td><b>Storage account</b></td><td class="yes">Yes: <code>blob</code> or <code>web</code></td><td>No real option: storage can’t check <code>X-Azure-FDID</code>, and Front Door addresses are shared</td><td>The storage hostname</td><td>Private Link doesn’t replace authorization</td></tr>
             <tr class="clickable" data-goto="app-service" tabindex="0"><td><b>App Service</b></td><td class="yes">Yes, not slots</td><td>Access restriction: <code>AzureFrontDoor.Backend</code> tag plus <code>X-Azure-FDID</code></td><td>Your custom domain (preserve it)</td><td>Sign-in redirects to <code>azurewebsites.net</code></td></tr>
+            <tr><td><b><a href="https://learn.microsoft.com/azure/frontdoor/standard-premium/how-to-enable-private-link-apim" target="_blank" rel="noopener">API Management (APIM)</a></b></td><td class="yes">Yes: <code>Gateway</code> subresource</td><td><a href="https://learn.microsoft.com/azure/api-management/front-door-api-management#restrict-incoming-traffic-to-api-management-instance" target="_blank" rel="noopener">Restrict source IPs</a> to <code>AzureFrontDoor.Backend</code> ranges and require your profile’s <code>X-Azure-FDID</code> in an APIM policy.</td><td>The APIM gateway hostname</td><td>Check APIM tier and network mode. Front Door does not support mTLS to APIM, even over Private Link.</td></tr>
             <tr class="clickable" data-goto="vm" tabindex="0"><td><b>Virtual machine</b></td><td class="yes">Yes, via ILB and Private Link service</td><td>NSG with the service tag, web server checks <code>X-Azure-FDID</code></td><td>A name on the VM’s certificate</td><td>Self-signed certificates are rejected</td></tr>
             <tr class="clickable" data-goto="containers" tabindex="0"><td><b>Containers (AKS, Container Apps)</b></td><td class="yes">Yes: Private Link service on AKS, or the Container Apps environment</td><td>Service tag ranges plus an <code>X-Azure-FDID</code> check at the ingress</td><td>A name on the ingress certificate</td><td>Container Apps needs a workload profiles environment</td></tr>
             <tr class="clickable" data-goto="outside-azure" tabindex="0"><td><b>On-premises or another cloud</b></td><td>Only through a hop in Azure (Premium)</td><td>Site firewall allows Front Door ranges; server checks <code>X-Azure-FDID</code></td><td>A name on the site’s certificate</td><td>With no public entry, Front Door needs a path through Azure</td></tr>
