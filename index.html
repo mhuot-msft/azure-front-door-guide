@@ -163,6 +163,7 @@ pre code { background: none; border: 0; padding: 0; font-size: 1em; }
 .small { font-size: 13px; }
 
 .slide-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.guide-footer { margin-top: 16px; }
 
 /* Controls */
 .btn {
@@ -444,7 +445,7 @@ body[data-purpose="how"] .what-only { display: none !important; }
 @media (min-width: 821px) { .large-text .stage { zoom: 1.2; } }
 @media (max-width: 820px) { #sizeBtn { display: none; } }
 @media print {
-  .topbar, .menu, .slide-foot, .crumbs, .config-page, body::before { display: none !important; }
+  .topbar, .menu, .slide-foot, .guide-footer, .crumbs, .config-page, body::before { display: none !important; }
   .shell { display: block; max-width: none; }
   .stage { padding: 0; }
   .slide.in-deck[hidden] { display: block !important; }
@@ -1886,6 +1887,10 @@ if ($http_x_azure_fdid != "&lt;front-door-id&gt;") { return 403; }</code></pre>
       <button class="btn" type="button" id="footPrev"><svg><use href="#i-prev"/></svg>Previous</button>
       <button class="btn primary" type="button" id="footNext"><span id="footNextLabel">Next</span><svg><use href="#i-next"/></svg></button>
     </div>
+    <footer class="guide-footer small muted">
+      <a id="reportProblem" href="https://github.com/mhuot-msft/azure-front-door-guide/issues/new" target="_blank" rel="noopener noreferrer">Report a problem</a>
+      (public GitHub issue; sign-in required)
+    </footer>
   </main>
 </div>
 
@@ -1939,6 +1944,7 @@ if ($http_x_azure_fdid != "&lt;front-door-id&gt;") { return 403; }</code></pre>
   const menu = $("#menu");
   const configView = $("#configure");
   const slideFoot = $(".slide-foot");
+  const reportProblem = $("#reportProblem");
   allSlides.forEach((slide) => $("#stage").insertBefore(slide, slideFoot));
   let currentId = "intro";
   let lastSlideId = "intro";
@@ -2117,7 +2123,20 @@ if ($http_x_azure_fdid != "&lt;front-door-id&gt;") { return 403; }</code></pre>
     const exploring = !showingConfig && position < 0;
     $("#counter").textContent = showingConfig ? "Settings" : exploring ? "Explore" : (position + 1) + " / " + visible.length;
     $("#progressBar").style.width = showingConfig ? "0%" : ((position + 1) / visible.length * 100) + "%";
-    $("#crumbLeaf").textContent = showingConfig ? "Configure deck" : slideTitle(slideId);
+    const sectionTitle = showingConfig ? "Configure deck" : slideTitle(slideId);
+    $("#crumbLeaf").textContent = sectionTitle;
+    const reportUrl = new URL(reportProblem.href);
+    const sectionUrl = "https://mhuot-msft.github.io/azure-front-door-guide/#" + currentId;
+    reportUrl.searchParams.set("body", [
+      `Section: [${sectionTitle}](${sectionUrl})`,
+      "",
+      "What is incorrect or not working?",
+      "",
+      "What did you expect instead?",
+      "",
+      "This issue is public. Do not include credentials, customer details, or other sensitive information."
+    ].join("\n"));
+    reportProblem.href = reportUrl.href;
     $("#cfgBtn").setAttribute("aria-pressed", showingConfig ? "true" : "false");
     const previous = position > 0 ? visible[position - 1] : null;
     const next = showingConfig ? null : visible[position + 1] || null;
