@@ -592,11 +592,6 @@ body[data-purpose="how"] .what-only { display: none !important; }
         <p class="lead">Use one global entry point to deliver web apps and APIs faster, route around unhealthy origins, and protect requests at the edge.</p>
         <span class="meta">Standard/Premium · Reviewed 13 December 2026. Recheck <span class="badge preview">Preview</span> features before deployment. Use ← → for the sequence; expand Explore for demos.</span>
       </div>
-      <div class="grid g3" role="group" aria-label="Why Azure Front Door?">
-        <div class="panel"><h3>Faster delivery</h3><p>CDN caching serves eligible assets from an edge location close to users, reducing latency and origin load. Requests that need the origin can benefit from Microsoft’s global backbone.</p></div>
-        <div class="panel"><h3>Resilient routing</h3><p>Keep one public hostname and use health probes to route requests among configured origins. With more than one origin, Front Door can steer traffic away from an unhealthy one.</p></div>
-        <div class="panel"><h3>Edge security</h3><p>Terminate browser HTTPS and apply WAF rules at the edge. Premium can use Private Link to supported origins without making the public edge private. Edge WAF is not an inline firewall on the origin path.</p></div>
-      </div>
       <div class="agenda">
         <button class="tile" data-goto="compare"><span class="ico"><svg><use href="#i-gw"/></svg></span><b>Where Front Door fits</b><span>Front Door, Application Gateway or Traffic Manager</span></button>
         <button class="tile" data-goto="global-network"><span class="ico"><svg><use href="#i-globe"/></svg></span><b>Global network</b><span>How users reach the edge, and why it’s faster</span></button>
@@ -1609,10 +1604,10 @@ if ($http_x_azure_fdid != "&lt;front-door-id&gt;") { return 403; }</code></pre>
 
   const briefings = {
     intro: {
-      cards: [["Discover", "Which users, protocols and regions must the application serve?"],
-        ["Decide", "Choose a tier, origin access, failover and a cache policy against your requirements."],
-        ["Prove", "Test the design with real traffic, then assign security and operations owners."]],
-      note: "After the session: explore the demos, reset examples and use References. Example values are illustrative, not guarantees.",
+      cards: [["Faster delivery", "CDN caching serves eligible assets close to users, reducing latency and origin load. Requests that need the origin can benefit from Microsoft’s global backbone."],
+        ["Resilient routing", "Keep one public hostname and use health probes to steer traffic away from unhealthy origins when alternatives are configured."],
+        ["Edge security", "Terminate browser HTTPS and apply WAF rules at the edge. Premium can use Private Link to supported origins while the edge stays public. Edge WAF is not an inline firewall on the origin path."]],
+      note: "Start at the edge, then decide how Front Door should reach the origin and whether policy requires inline inspection.",
       label: "Explore the agenda and detailed topics"
     },
     compare: {
