@@ -67,3 +67,44 @@ test("section navigation updates the public report draft", { timeout: 30_000 }, 
     await browser.close();
   }
 });
+
+test("the network animation follows the guide theme and still plays", { timeout: 30_000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ colorScheme: "light", reducedMotion: "reduce" });
+    page.setDefaultTimeout(5_000);
+    await page.goto(`${guide.href}#global-network`);
+    const animation = page.locator("#afd-global-edge-animation");
+    const stage = animation.locator("#stage-title");
+    const play = animation.getByRole("button", { name: "Play sequence" });
+    const pause = animation.getByRole("button", { name: "Pause", exact: true });
+    await stage.waitFor();
+
+    async function checkPalette() {
+      const buttonColors = (button) => {
+        const { backgroundColor, color } = getComputedStyle(button);
+        return { backgroundColor, color };
+      };
+      const animationColors = await play.evaluate(buttonColors);
+      assert.deepEqual(animationColors, await page.locator("#footNext").evaluate(buttonColors));
+      const background = await animation.evaluate((host) => getComputedStyle(host).backgroundColor);
+      assert.equal(background, await page.locator("body").evaluate((body) => getComputedStyle(body).backgroundColor));
+      return background;
+    }
+
+    const light = await checkPalette();
+    await page.emulateMedia({ colorScheme: "dark" });
+    assert.notEqual(await checkPalette(), light);
+    await page.locator("#themeBtn").click();
+    assert.equal(await checkPalette(), light);
+
+    await animation.getByRole("button", { name: "4. Reach the origin" }).click();
+    assert.match(await stage.innerText(), /configured origin/);
+    await play.click();
+    assert.match(await stage.innerText(), /DNS selects an edge/);
+    await pause.click();
+    assert.equal(await pause.isEnabled(), false);
+  } finally {
+    await browser.close();
+  }
+});
