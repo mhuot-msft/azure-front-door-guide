@@ -661,6 +661,335 @@ body[data-purpose="how"] .what-only { display: none !important; }
         <h2>The global network behind Front Door</h2>
         <p class="lead">Users connect to a nearby edge location. Front Door can serve a cached response there. When it needs the origin, Front Door uses Microsoft’s wide area network and can reuse an existing origin connection.</p>
       </div>
+      <div id="afd-global-edge-animation"></div>
+<template id="afd-global-edge-template">
+<style>
+    :host {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    :host([data-theme="dark"]) {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    :host { display: block; margin-bottom: 20px;
+      margin: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font: 16px/1.45 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .edge-demo { width: min(1200px, 100%); margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px); }
+    .eyebrow, .badge, .lane {
+      color: var(--cp-accent); font-size: .75rem; font-weight: 750;
+      letter-spacing: .13em; text-transform: uppercase;
+    }
+    .eyebrow { margin: 0 0 4px; }
+    .edge-title { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.045em; margin: 0 0 8px; }
+    .lead { font-size: clamp(1rem, 1.8vw, 1.22rem); color: var(--cp-text-muted); margin: 0 0 20px; }
+    .panel {
+      background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px;
+      overflow: hidden; box-shadow: var(--cp-shadow);
+    }
+    .toolbar, .steps, .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .toolbar { justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--cp-border); }
+    button {
+      font: inherit; color: var(--cp-text); border: 1px solid var(--cp-border-strong);
+      background: var(--cp-surface); border-radius: .625rem; padding: 6px 12px; cursor: pointer;
+    }
+    button:hover { background: var(--cp-accent-soft); }
+    button:focus-visible { outline: 2px solid var(--cp-link); outline-offset: 3px; }
+    button[aria-pressed="true"], #play {
+      color: var(--cp-accent-fg); border-color: var(--cp-accent); background: var(--cp-accent);
+    }
+    #play:hover { background: var(--cp-accent-hover); }
+    button:disabled { opacity: .48; cursor: default; }
+    .diagram { overflow-x: auto; background: var(--cp-bg-elevated); }
+    svg { display: block; width: 100%; min-width: 700px; height: auto; }
+    svg text { fill: var(--cp-text); }
+    .plot { fill: var(--cp-bg-elevated); }
+    .gridline { fill: var(--cp-border); }
+    svg .lane { fill: var(--cp-accent); font-size: 13px; }
+    .sub { fill: var(--cp-text-muted); font-size: 14px; }
+    .name { font-size: 17px; font-weight: 750; }
+    .card { fill: var(--cp-surface); stroke: var(--cp-border-strong); }
+    .edge-card { fill: var(--cp-accent-soft); stroke: var(--cp-accent); }
+    .private-card { stroke: var(--cp-success); }
+    .route { fill: none; stroke: var(--cp-border-strong); stroke-width: 2.5; stroke-linecap: round; }
+    .route.public { stroke-dasharray: 4 7; }
+    .route.dns { stroke-dasharray: 2 6; }
+    .route.lit { stroke: var(--cp-accent); stroke-width: 3.5; }
+    .route.private.lit { stroke: var(--cp-success); }
+    .packet { fill: var(--cp-accent); stroke: var(--cp-surface); stroke-width: 2; }
+    .packet.private { fill: var(--cp-success); }
+    .junction { fill: var(--cp-surface); stroke: var(--cp-accent); stroke-width: 3; }
+    .mark { fill: var(--cp-accent); }
+    .mark.private { fill: var(--cp-success); }
+    .readout {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px;
+      align-items: center; padding: 12px 16px; border-top: 1px solid var(--cp-border);
+    }
+    .readout h2 { margin: 0; font-size: 1.15rem; }
+    .readout p, footer { margin: 4px 0 0; color: var(--cp-text-muted); }
+    .legend { font-size: .84rem; color: var(--cp-text-muted); gap: 12px; }
+    .key { display: inline-block; width: 16px; margin-right: 4px; vertical-align: middle; border-top: 3px solid var(--cp-accent); }
+    .key.public { border-top-style: dashed; }
+    .key.private { border-color: var(--cp-success); }
+    footer { margin-top: 12px; font-size: .86rem; }
+    a { color: var(--cp-link); }
+    @media (max-width: 860px) { .readout { grid-template-columns: 1fr; } }
+    @media (max-height: 760px) and (min-width: 900px) { .edge-demo { padding-top: 16px; } .edge-title { font-size: 2.8rem; } }
+
+.edge-demo { padding: 0; }
+.edge-title { font-size: clamp(1.7rem, 3.8vw, 2.7rem); }
+</style>
+<div class="edge-demo">
+    <p class="eyebrow">Azure Front Door &nbsp;/&nbsp; Global delivery</p>
+    <h3 class="edge-title">Enter nearby. Reach one origin.</h3>
+    <p class="lead">Follow an uncached partner HTTPS request from the public edge to a private Blob origin.</p>
+    <section class="panel" aria-label="Animated request flow">
+      <div class="toolbar">
+        <div class="steps" role="group" aria-label="Select a step">
+          <button type="button" class="step" aria-pressed="true">1. Resolve DNS</button>
+          <button type="button" class="step" aria-pressed="false">2. Reach the edge</button>
+          <button type="button" class="step" aria-pressed="false">3. Cross the backbone</button>
+          <button type="button" class="step" aria-pressed="false">4. Reach the origin</button>
+        </div>
+        <div class="steps">
+          <button type="button" id="play">Play sequence</button>
+          <button type="button" id="pause" disabled>Pause</button>
+        </div>
+      </div>
+      <div class="diagram">
+        <svg viewBox="0 0 1080 434" role="img" aria-labelledby="flow-title flow-desc">
+          <title id="flow-title">Three partners enter Azure Front Door near them and reach one private Blob origin</title>
+          <desc id="flow-desc">DNS selects a Front Door edge IP. Public HTTPS connections from illustrative partners in the Americas, Europe, and Asia end at edge locations. Separate origin connections travel over the Microsoft backbone. A Front Door-managed Private Link connection reaches the same regional Blob Storage origin.</desc>
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <circle class="gridline" cx="1" cy="1" r="1"/>
+            </pattern>
+          </defs>
+          <rect class="plot" width="1080" height="434"/>
+          <rect fill="url(#grid)" width="1080" height="434"/>
+          <text class="lane" x="30" y="46">Partner locations</text>
+          <text class="lane" x="258" y="46">Front Door public edge</text>
+          <text class="lane" x="498" y="46">Microsoft backbone</text>
+          <text class="lane" x="858" y="46">One Azure region</text>
+
+          <path class="route dns" data-leg="0" d="M228 376 H400"/>
+          <path class="route dns" data-leg="0" d="M400 394 H228"/>
+          <path class="route public" data-leg="1" d="M183 115 H258"/>
+          <path class="route public" data-leg="1" d="M183 209 H258"/>
+          <path class="route public" data-leg="1" d="M183 303 H258"/>
+          <path class="route" data-leg="2" d="M450 115 C591 115 620 209 730 209"/>
+          <path class="route" data-leg="2" d="M450 209 H730"/>
+          <path class="route" data-leg="2" d="M450 303 C591 303 620 209 730 209"/>
+          <path class="route private" data-leg="3" d="M730 209 H858"/>
+          <circle class="junction" cx="730" cy="209" r="7"/>
+          <text class="sub" x="788" y="190" text-anchor="middle">Private Link</text>
+
+          <g transform="translate(30 82)">
+            <rect class="card" width="153" height="66" rx="12"/><circle class="mark" cx="18" cy="22" r="4"/>
+            <text class="name" x="30" y="28">Americas</text><text class="sub" x="15" y="50">Partner browser</text>
+          </g>
+          <g transform="translate(30 176)">
+            <rect class="card" width="153" height="66" rx="12"/><circle class="mark" cx="18" cy="22" r="4"/>
+            <text class="name" x="30" y="28">Europe</text><text class="sub" x="15" y="50">Partner browser</text>
+          </g>
+          <g transform="translate(30 270)">
+            <rect class="card" width="153" height="66" rx="12"/><circle class="mark" cx="18" cy="22" r="4"/>
+            <text class="name" x="30" y="28">Asia</text><text class="sub" x="15" y="50">Partner browser</text>
+          </g>
+          <g transform="translate(258 82)">
+            <rect class="card edge-card" width="192" height="66" rx="12"/>
+            <text class="name" x="16" y="28">Nearby edge</text><text class="sub" x="16" y="50">Viewer TLS ends here</text>
+          </g>
+          <g transform="translate(258 176)">
+            <rect class="card edge-card" width="192" height="66" rx="12"/>
+            <text class="name" x="16" y="28">Nearby edge</text><text class="sub" x="16" y="50">Viewer TLS ends here</text>
+          </g>
+          <g transform="translate(258 270)">
+            <rect class="card edge-card" width="192" height="66" rx="12"/>
+            <text class="name" x="16" y="28">Nearby edge</text><text class="sub" x="16" y="50">Viewer TLS ends here</text>
+          </g>
+          <g transform="translate(858 166)">
+            <rect class="card private-card" width="192" height="86" rx="12"/><circle class="mark private" cx="19" cy="23" r="4"/>
+            <text class="name" x="32" y="29">Blob Storage</text>
+            <text class="sub" x="16" y="52">Public access disabled</text>
+            <text class="sub" x="16" y="72">Validates the SAS</text>
+          </g>
+          <rect class="card" x="30" y="357" width="198" height="55" rx="12"/>
+          <text class="name" x="46" y="379">Partner DNS resolver</text>
+          <text class="sub" x="46" y="399">app.example.com</text>
+          <text class="sub" x="314" y="366" text-anchor="middle">DNS query</text>
+          <text class="sub" x="314" y="414" text-anchor="middle">Returns edge IP</text>
+          <rect class="card edge-card" x="400" y="357" width="260" height="55" rx="12"/>
+          <text class="name" x="416" y="379">Front Door DNS selection</text>
+          <text class="sub" x="416" y="399">Unicast · Standard / Premium</text>
+          <g id="packets" aria-hidden="true"></g>
+        </svg>
+      </div>
+      <div class="readout">
+        <div aria-live="polite">
+          <h2 id="stage-title">1. DNS selects an edge</h2>
+          <p id="stage-note">The partner resolves the shared hostname. Front Door Standard and Premium use DNS to select an edge and return its unicast IP.</p>
+        </div>
+        <div class="legend" aria-label="Connection types">
+          <span><i class="key public"></i>Public HTTPS</span>
+          <span><i class="key"></i>Backbone</span>
+          <span><i class="key private"></i>Private Link</span>
+        </div>
+      </div>
+    </section>
+    <footer>Classic uses anycast, where the network steers traffic for a shared IP. This diagram shows Standard and Premium DNS-based unicast. Paths are illustrative. Private Link requires Premium. <a href="https://learn.microsoft.com/azure/frontdoor/front-door-traffic-acceleration" target="_blank" rel="noopener">Microsoft Learn: Traffic acceleration</a></footer>
+  </div>
+</template>
+<script>
+(() => {
+  const host = document.querySelector('#afd-global-edge-animation');
+  const animationRoot = host.attachShadow({ mode: 'open' });
+  animationRoot.append(document.querySelector('#afd-global-edge-template').content.cloneNode(true));
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const syncTheme = () => {
+    const theme = document.documentElement.dataset.theme;
+    host.dataset.theme = theme || (systemTheme.matches ? 'dark' : 'light');
+  };
+  new MutationObserver(syncTheme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  systemTheme.addEventListener('change', syncTheme);
+  syncTheme();
+
+    (function (root) {
+    const stages = [
+      ["1. DNS selects an edge", "The partner resolves the shared hostname. Front Door Standard and Premium use DNS to select an edge and return its unicast IP."],
+      ["2. Reach the public edge", "Public HTTPS connections terminate at the selected Front Door edge, where WAF can evaluate requests."],
+      ["3. Use Microsoft’s backbone", "With caching off for protected transfers, Front Door uses a separate origin HTTPS connection. Traffic crosses Microsoft’s backbone toward the storage region."],
+      ["4. Reach one private Blob origin", "Front Door Premium uses a managed Private Link connection to Blob Storage. Storage still validates the shared access signature (SAS)."]
+    ];
+    const buttons = Array.from(root.querySelectorAll(".step"));
+    const routes = Array.from(root.querySelectorAll("[data-leg]"));
+    const packets = root.querySelector("#packets");
+    const title = root.querySelector("#stage-title");
+    const note = root.querySelector("#stage-note");
+    const play = root.querySelector("#play");
+    const pause = root.querySelector("#pause");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const startLabel = "Play sequence";
+    let active = 0;
+    let playing = false;
+    let clock = 0;
+    let previous;
+    let frame;
+    let dots = [];
+
+    function render() {
+      buttons.forEach((button, index) => button.setAttribute("aria-pressed", index === active));
+      routes.forEach((route) => route.classList.toggle("lit", Number(route.dataset.leg) === active));
+      [title.textContent, note.textContent] = stages[active];
+      packets.replaceChildren();
+      dots = playing && !reducedMotion.matches ? routes.filter((route) => Number(route.dataset.leg) === active).map((route) => {
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("r", "5");
+        dot.setAttribute("class", active === 3 ? "packet private" : "packet");
+        packets.append(dot);
+        return { dot, route, length: route.getTotalLength() };
+      }) : [];
+      play.disabled = playing;
+      pause.disabled = !playing;
+    }
+
+    function tick(now) {
+      if (previous !== undefined) clock += now - previous;
+      previous = now;
+      if (clock >= 4000) {
+        if (active === stages.length - 1) {
+          stop("Replay sequence");
+          return;
+        }
+        active += 1;
+        clock = 0;
+        render();
+      }
+      dots.forEach(({ dot, route, length }, index) => {
+        const point = route.getPointAtLength(length * ((clock / 1800 + index * .12) % 1));
+        dot.setAttribute("cx", point.x);
+        dot.setAttribute("cy", point.y);
+      });
+      frame = requestAnimationFrame(tick);
+    }
+
+    function stop(label = startLabel) {
+      playing = false;
+      previous = undefined;
+      cancelAnimationFrame(frame);
+      play.textContent = label;
+      render();
+    }
+
+    play.addEventListener("click", () => {
+      if (play.textContent !== "Resume") {
+        active = 0;
+        clock = 0;
+      }
+      playing = true;
+      play.textContent = "Playing";
+      render();
+      frame = requestAnimationFrame(tick);
+    });
+    pause.addEventListener("click", () => stop("Resume"));
+    buttons.forEach((button, index) => button.addEventListener("click", () => {
+      active = index;
+      stop("Replay sequence");
+    }));
+    reducedMotion.addEventListener("change", render);
+    render();
+    })(animationRoot);
+
+})();
+</script>
       <div class="grid g3">
         <div class="panel"><span class="step-label">Step 1</span><h3>Pick an edge location</h3><p>Front Door’s DNS chooses the best point of presence (PoP) from its health and spare capacity, and returns that PoP’s address. PoPs sit in more than 100 metro areas, and any PoP can serve any customer. If you learned Front Door as anycast, that was the classic tier: Standard and Premium choose the PoP in DNS.</p></div>
         <div class="panel"><span class="step-label">Step 2</span><h3>Handshakes over a short hop</h3><p>The TCP and TLS handshakes happen over the short hop to the PoP, not all the way to your origin. This is called split TCP. The PoP also resumes TLS sessions for returning clients.</p></div>
